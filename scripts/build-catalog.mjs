@@ -33,10 +33,7 @@ function computeTier(m) {
 }
 
 const entries = [];
-for (const [group, tagsBase] of [
-  ['plugins', ['workbench']],
-  ['templates', ['workbench', 'template']],
-]) {
+for (const [group, tagsBase] of [['plugins', ['workbench']]]) {
   if (!fs.existsSync(group)) continue;
   for (const name of fs.readdirSync(group).sort()) {
     const srcDir = path.join(group, name);
