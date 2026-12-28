@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "nomi.artifact-library",
+  "version": "1.0.0",
+  "bridgeApiVersion": "1.0",
+  "name": {
+    "zh": "产物库",
+    "en": "Artifact Library"
+  },
+  "description": {
+    "zh": "跨会话汇总文档、画板、幻灯片与生成图片，支持版本对比、引用回注与统一管理。",
+    "en": "Browse documents, canvases, slides, and generated images across chats with version diffs, chat references, and management."
+  },
+  "author": "Nomi Team",
+  "license": "MIT",
+  "permissions": [
+    "bridge:artifacts.read",
+    "bridge:artifacts.write",
+    "bridge:chat.attach",
+    "bridge:ui.dialog",
+    "bridge:kv"
+  ],
+  "settingsSchema": {
+    "type": "object",
+    "properties": {
+      "manualOnly": {
+        "type": "boolean",
+        "title": "关闭自动交付文档 / Disable automatic Markdown delivery",
+        "default": false
+      }
+    }
+  },
+  "contributes": {
+    "uiSlots": [
+      {
+        "slot": "workbench.page",
+        "id": "vault",
+        "title": "产物库",
+        "entry": "ui/index.html"
+      }
+    ]
+  }
+}

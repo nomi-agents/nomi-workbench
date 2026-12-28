@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nomi Studio Starter</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: var(--cd-color-bg, #ffffff);
+        color: var(--cd-color-text, #18181b);
+      }
+      .card {
+        border: 1px solid var(--cd-color-border, #e4e4e7);
+        background: var(--cd-color-surface, #fafafa);
+        border-radius: 12px;
+        padding: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Nomi Studio Starter</h1>
+      <p id="status">Waiting for host bridge handshake...</p>
+    </div>
+    <script>
+      window.addEventListener('message', (ev) => {
+        if (!ev.data || ev.data.type !== 'nomi:bridge-handshake') return;
+        const { init, nonce } = ev.data;
+        const port = ev.ports && ev.ports[0];
+        if (init && init.themeVars) {
+          for (const [k, v] of Object.entries(init.themeVars)) {
+            if (k.startsWith('--cd-')) document.documentElement.style.setProperty(k, v);
+          }
+        }
+        document.getElementById('status').textContent =
+          'Connected: ' + (init?.pluginId || 'unknown') + ' (docId=' + (init?.context?.docId || 'none') + ')';
+        if (port) {
+          port.postMessage({ jsonrpc: '2.0', id: 'ready-1', nonce, method: 'host.ready', params: { apiVersion: '1.0' } });
+        }
+      });
+    </script>
+  </body>
+</html>

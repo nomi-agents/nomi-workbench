@@ -1,0 +1,118 @@
+export type Locale = 'zh' | 'en';
+
+const zh = {
+  title: '产物库',
+  subtitle: '跨会话汇总文档、画板、幻灯片与生成图片',
+  search: '搜索标题、类型或图片提示词…',
+  scopeAll: '全部',
+  scopeProject: '当前项目',
+  kindAll: '全部',
+  kindDoc: '文档',
+  kindCanvas: '画板',
+  kindSlides: '幻灯片',
+  kindWeb: '网页',
+  kindSheet: '表格',
+  kindImage: '图片',
+  kindOther: '其他',
+  filterUpdated: '有改动',
+  filterComments: '有批注',
+  count: '{0} 项',
+  usedSpace: '图片占用',
+  empty: '暂无匹配的产物',
+  emptyHint: '在对话中生成文档、画板或图片后会汇总到这里。',
+  back: '返回列表',
+  openEditor: '在工作区打开',
+  openMarket: '前往插件市场安装编辑器',
+  editorMissing: '未安装或未启用对应编辑器插件',
+  reference: '引用',
+  keepEditing: '继续修改',
+  derive: '基于此新建',
+  changes: '查看改动',
+  body: '查看正文',
+  acceptChanges: '确认改动',
+  delete: '删除',
+  confirmDeleteDoc: '确定删除文档「{0}」吗？此操作无法撤销。',
+  confirmDeleteImage: '确定将图片「{0}」移到废纸篓吗？',
+  changedCount: '{0} 处改动',
+  commentCount: '{0} 条批注',
+  itemCount: '{0} 项内容',
+  catAll: '全部',
+  catIllustration: '插画',
+  catPeople: '人物',
+  catLandscape: '风景',
+  catAnimal: '动物',
+  catOther: '其他',
+  categoryLabel: '分类',
+  askImage: '作为参考发回对话',
+  promptLabel: '提示词',
+  modelLabel: '模型',
+  noPrompt: '无提示词',
+  loadError: '加载产物失败',
+  retry: '重试',
+};
+
+const en: typeof zh = {
+  title: 'Artifact Library',
+  subtitle: 'Documents, canvases, slides, and generated images across chats',
+  search: 'Search titles, types, or image prompts…',
+  scopeAll: 'All',
+  scopeProject: 'This project',
+  kindAll: 'All',
+  kindDoc: 'Docs',
+  kindCanvas: 'Canvas',
+  kindSlides: 'Slides',
+  kindWeb: 'Web',
+  kindSheet: 'Sheets',
+  kindImage: 'Images',
+  kindOther: 'Other',
+  filterUpdated: 'Updated',
+  filterComments: 'Comments',
+  count: '{0} items',
+  usedSpace: 'Images',
+  empty: 'No matching artifacts',
+  emptyHint: 'Documents, boards, and images created in chats appear here.',
+  back: 'Back',
+  openEditor: 'Open in workspace',
+  openMarket: 'Install editor in Marketplace',
+  editorMissing: 'No matching editor plugin is installed or enabled',
+  reference: 'Reference',
+  keepEditing: 'Keep editing',
+  derive: 'New from this',
+  changes: 'Changes',
+  body: 'Content',
+  acceptChanges: 'Accept changes',
+  delete: 'Delete',
+  confirmDeleteDoc: 'Delete document "{0}"? This cannot be undone.',
+  confirmDeleteImage: 'Move image "{0}" to Trash?',
+  changedCount: '{0} updated',
+  commentCount: '{0} comments',
+  itemCount: '{0} items',
+  catAll: 'All',
+  catIllustration: 'Illustration',
+  catPeople: 'People',
+  catLandscape: 'Landscape',
+  catAnimal: 'Animal',
+  catOther: 'Other',
+  categoryLabel: 'Category',
+  askImage: 'Send as reference to chat',
+  promptLabel: 'Prompt',
+  modelLabel: 'Model',
+  noPrompt: 'No prompt',
+  loadError: 'Failed to load artifacts',
+  retry: 'Retry',
+};
+
+export type LocaleKey = keyof typeof zh;
+
+export function normalizeLocale(raw?: string): Locale {
+  return raw?.toLowerCase().startsWith('en') ? 'en' : 'zh';
+}
+
+export function tr(locale: Locale, key: LocaleKey, ...args: Array<string | number>): string {
+  const dict = locale === 'en' ? en : zh;
+  let text = dict[key] ?? zh[key];
+  args.forEach((arg, idx) => {
+    text = text.replace(`{${idx}}`, String(arg));
+  });
+  return text;
+}

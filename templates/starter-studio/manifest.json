@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "com.example.studio.starter",
+  "version": "1.0.0",
+  "bridgeApiVersion": "1.0",
+  "name": {
+    "zh": "Studio 起步模板",
+    "en": "Studio Starter Template"
+  },
+  "description": {
+    "zh": "用于创建视频工作台、PPT 工坊或白板等新 Studio 插件的最小模板",
+    "en": "Minimal starter template for creating new Studio plugins such as video studio, slides, or whiteboards"
+  },
+  "author": "Nomi Team",
+  "license": "MIT",
+  "permissions": [
+    "bridge:studio.read",
+    "bridge:studio.write",
+    "bridge:kv"
+  ],
+  "contributes": {
+    "studios": [
+      {
+        "studioType": "starter-studio",
+        "id": "main",
+        "title": {
+          "zh": "起步工作台",
+          "en": "Starter Studio"
+        },
+        "icon": "icon.svg",
+        "entry": "ui/index.html",
+        "capabilities": ["multiPage", "export"]
+      }
+    ]
+  }
+}
