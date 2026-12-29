@@ -1,5 +1,7 @@
 node_modules/
 dist/
+dist-dev/
+plugins/*/dist-dev/
 *.nomiplugin
 .turbo/
 .DS_Store

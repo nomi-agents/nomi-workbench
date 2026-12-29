@@ -1,0 +1,31 @@
+{
+  "manifestVersion": 1,
+  "kind": "model-provider",
+  "id": "routerone-suite",
+  "version": "1.0.0",
+  "name": "RouterOne Suite",
+  "description": "RouterOne multi-model gateway with declarative /v1/credits balance integration.",
+  "author": "RouterOne",
+  "license": "MIT",
+  "homepage": "https://routerone.ai",
+  "apiKeyUrl": "https://routerone.ai/console",
+  "icon": { "file": "icon.svg" },
+  "provider": {
+    "protocol": "openai-chat",
+    "baseURL": "https://gateway.routerone.ai/v1",
+    "urls": {
+      "chat": "https://gateway.routerone.ai/v1",
+      "responses": "https://gateway.routerone.ai/v1",
+      "messages": "https://gateway.routerone.ai"
+    },
+    "hosts": ["gateway.routerone.ai", "routerone.ai"],
+    "balance": {
+      "url": "https://gateway.routerone.ai/v1/credits",
+      "method": "GET",
+      "auth": "bearer",
+      "mode": "field",
+      "valuePath": "balance",
+      "currency": "USD"
+    }
+  }
+}

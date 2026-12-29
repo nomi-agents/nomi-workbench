@@ -1,0 +1,19 @@
+{
+  "manifestVersion": 1,
+  "kind": "model-provider",
+  "id": "example-suite",
+  "version": "1.0.0",
+  "name": "Example Provider",
+  "description": "Declarative model provider entry bundled with the starter provider suite.",
+  "author": "Example Provider",
+  "license": "MIT",
+  "homepage": "https://api.example-provider.test",
+  "provider": {
+    "protocol": "openai-chat",
+    "baseURL": "https://api.example-provider.test/v1",
+    "urls": {
+      "chat": "https://api.example-provider.test/v1/chat/completions"
+    },
+    "hosts": ["api.example-provider.test"]
+  }
+}

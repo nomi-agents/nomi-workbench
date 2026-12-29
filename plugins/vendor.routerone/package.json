@@ -1,0 +1,11 @@
+{
+  "name": "@nomi-workbench/vendor.routerone",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "build:dev": "NOMI_ROUTERONE_ENV=dev vite build",
+    "typecheck": "tsc --noEmit"
+  }
+}

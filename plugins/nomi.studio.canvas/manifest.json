@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "nomi.studio.canvas",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "bridgeApiVersion": "1.0",
   "name": {
     "zh": "空间画板",

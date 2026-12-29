@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: publish-catalog
@@ -15,20 +15,26 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
-      - run: npm install
+      - run: npm ci
       - run: npm run build:plugins
       - run: npm run validate
+      - run: npm test
       - run: npm run build:catalog
-      - name: Publish to catalog release
+      - name: Publish verified catalog assets to release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if ! gh release view catalog >/dev/null 2>&1; then
             gh release create catalog --title "Nomi Workbench Extensions Catalog" --notes "Official workbench extensions, studio editors, and starter templates."
           fi
-          gh release upload catalog dist/* --clobber
+          ASSETS="$(node -e "const fs=require('fs'),path=require('path');const c=JSON.parse(fs.readFileSync('dist/catalog.json','utf8'));const entries=Array.isArray(c)?c:(c.entries||c.plugins||[]);const files=['dist/catalog.json',...entries.map(e=>path.join('dist',path.basename(e.downloadUrl||e.file||e.id+'.nomiplugin')))].filter(f=>fs.existsSync(f));console.log([...new Set(files)].join(' '));")"
+          gh release upload catalog $ASSETS --clobber

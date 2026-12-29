@@ -228,9 +228,9 @@ export const App: React.FC<{ bridge: VaultBridge }> = ({ bridge }) => {
   };
 
   const handleDeleteDoc = async (doc: VaultDocEntry) => {
-    const ok = await bridge.confirm(tr(locale, 'confirmDeleteDoc', doc.title), true);
-    if (!ok) return;
-    await bridge.deleteDoc(doc.id);
+    if (!bridge.canWrite) return;
+    const deleted = await bridge.deleteDoc(doc.id);
+    if (!deleted) return;
     if (selectedDocId === doc.id) {
       setSelectedDocId(null);
       setDocView(null);
@@ -239,9 +239,9 @@ export const App: React.FC<{ bridge: VaultBridge }> = ({ bridge }) => {
   };
 
   const handleDeleteImage = async (img: VaultImageItem) => {
-    const ok = await bridge.confirm(tr(locale, 'confirmDeleteImage', img.file), true);
-    if (!ok) return;
-    await bridge.deleteImage(img.file);
+    if (!bridge.canWrite) return;
+    const deleted = await bridge.deleteImage(img.file);
+    if (!deleted) return;
     imgCacheRef.current.delete(img.file);
     if (activeImage?.file === img.file) setActiveImage(null);
     await refreshAll();
@@ -309,7 +309,7 @@ export const App: React.FC<{ bridge: VaultBridge }> = ({ bridge }) => {
             >
               {tr(locale, 'derive')}
             </button>
-            {doc.items?.body?.changed && (
+            {bridge.canWrite && doc.items?.body?.changed && (
               <button
                 type="button"
                 className="vault-btn"
@@ -497,13 +497,15 @@ export const App: React.FC<{ bridge: VaultBridge }> = ({ bridge }) => {
                         {tr(locale, 'openEditor')}
                       </button>
                     )}
-                    <button
-                      type="button"
-                      className="vault-btn danger"
-                      onClick={() => void handleDeleteDoc(doc)}
-                    >
-                      {tr(locale, 'delete')}
-                    </button>
+                    {bridge.canWrite && (
+                      <button
+                        type="button"
+                        className="vault-btn danger"
+                        onClick={() => void handleDeleteDoc(doc)}
+                      >
+                        {tr(locale, 'delete')}
+                      </button>
+                    )}
                   </div>
                 </article>
               );
@@ -549,26 +551,28 @@ export const App: React.FC<{ bridge: VaultBridge }> = ({ bridge }) => {
                 </div>
               )}
               <div className="vault-tabs" style={{ borderBottom: 'none', paddingBottom: 0 }}>
-                <label>
-                  {tr(locale, 'categoryLabel')}{' '}
-                  <select
-                    className="vault-select"
-                    value={activeImage.category}
-                    onChange={(e) => {
-                      const next = e.target.value;
-                      void bridge.updateImageCategory(activeImage.file, next).then(() => {
-                        setActiveImage({ ...activeImage, category: next });
-                        return refreshAll();
-                      });
-                    }}
-                  >
-                    {CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
-                        {catLabel(locale, c)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                {bridge.canWrite && (
+                  <label>
+                    {tr(locale, 'categoryLabel')}{' '}
+                    <select
+                      className="vault-select"
+                      value={activeImage.category}
+                      onChange={(e) => {
+                        const next = e.target.value;
+                        void bridge.updateImageCategory(activeImage.file, next).then(() => {
+                          setActiveImage({ ...activeImage, category: next });
+                          return refreshAll();
+                        });
+                      }}
+                    >
+                      {CATEGORIES.map((c) => (
+                        <option key={c} value={c}>
+                          {catLabel(locale, c)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <span className="vault-spacer" />
                 <button
                   type="button"
@@ -580,13 +584,15 @@ export const App: React.FC<{ bridge: VaultBridge }> = ({ bridge }) => {
                 >
                   {tr(locale, 'askImage')}
                 </button>
-                <button
-                  type="button"
-                  className="vault-btn danger"
-                  onClick={() => void handleDeleteImage(activeImage)}
-                >
-                  {tr(locale, 'delete')}
-                </button>
+                {bridge.canWrite && (
+                  <button
+                    type="button"
+                    className="vault-btn danger"
+                    onClick={() => void handleDeleteImage(activeImage)}
+                  >
+                    {tr(locale, 'delete')}
+                  </button>
+                )}
                 <button type="button" className="vault-btn" onClick={() => setActiveImage(null)}>
                   {tr(locale, 'back')}
                 </button>

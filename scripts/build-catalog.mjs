@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildZipFromDir, sha256 } from './zip.mjs';
+import { loadVendorRecord } from './validate.mjs';
 
 const repo = process.env.GITHUB_REPOSITORY || 'nomi-agents/nomi-workbench';
 const baseUrl =
@@ -32,7 +33,35 @@ function computeTier(m) {
   return 'safe';
 }
 
+function vendorMetaOf(pluginId) {
+  if (!String(pluginId || '').startsWith('vendor.')) return {};
+  const slug = pluginId.slice('vendor.'.length);
+  const vendor = loadVendorRecord(slug);
+  if (!vendor) return {};
+  return {
+    vendorId: vendor.vendorId,
+    ...(vendor.presetId ? { presetId: vendor.presetId } : {}),
+  };
+}
+
+function computeTags(m, tagsBase = ['workbench']) {
+  const tags = [...tagsBase];
+  if (m.contributes?.studios?.length) tags.push('studio');
+  if (m.contributes?.uiSlots?.length) tags.push('page');
+  const perms = m.permissions || [];
+  if (m.contributes?.providers?.length || perms.includes('bridge:providers.connect')) {
+    tags.push('provider-suite');
+  }
+  const hasTeamSlot = (m.contributes?.uiSlots || []).some((s) => String(s.id || '').includes('team'));
+  if (m.teamEdition || hasTeamSlot) {
+    tags.push('team-edition');
+  }
+  return [...new Set(tags)];
+}
+
 const entries = [];
+
+// 轨道 A：仓内托管插件 plugins/*
 for (const [group, tagsBase] of [['plugins', ['workbench']]]) {
   if (!fs.existsSync(group)) continue;
   for (const name of fs.readdirSync(group).sort()) {
@@ -65,16 +94,12 @@ for (const [group, tagsBase] of [['plugins', ['workbench']]]) {
     const capabilities = [
       ...new Set((m.contributes?.studios || []).flatMap((s) => s.capabilities || [])),
     ];
-    const tags = [
-      ...tagsBase,
-      ...(m.contributes?.studios?.length ? ['studio'] : []),
-      ...(m.contributes?.uiSlots?.length ? ['page'] : []),
-    ];
 
     entries.push({
       id: m.id,
       version: m.version,
       kind: 'workbench',
+      ...vendorMetaOf(m.id),
       ...(previewUrl ? { previewUrl } : {}),
       ...(capabilities.length ? { capabilities } : {}),
       packageBytes: zip.length,
@@ -83,9 +108,37 @@ for (const [group, tagsBase] of [['plugins', ['workbench']]]) {
       author: m.author || 'Nomi Team',
       name: m.name,
       description: m.description,
-      tags,
+      tags: computeTags(m, tagsBase),
       downloadUrl: `${baseUrl}/${archiveName}`,
       sha256: sha256(zip),
+    });
+  }
+}
+
+// 轨道 B：外部仓库指针 catalog/*.json
+if (fs.existsSync('catalog')) {
+  for (const file of fs.readdirSync('catalog').sort()) {
+    if (!file.endsWith('.json')) continue;
+    const ptr = JSON.parse(fs.readFileSync(path.join('catalog', file), 'utf8'));
+    const tags = [...new Set([...(ptr.tags || ['workbench']), 'external'])];
+    entries.push({
+      id: ptr.id,
+      version: ptr.version,
+      kind: 'workbench',
+      ...vendorMetaOf(ptr.id),
+      ...(ptr.previewUrl ? { previewUrl: ptr.previewUrl } : {}),
+      ...(ptr.capabilities ? { capabilities: ptr.capabilities } : {}),
+      ...(ptr.packageBytes ? { packageBytes: ptr.packageBytes } : {}),
+      license: ptr.license || 'MIT',
+      tier: ptr.tier || 'sandboxed',
+      author: ptr.author || ptr.repo,
+      name: ptr.name,
+      description: ptr.description,
+      tags,
+      downloadUrl: ptr.downloadUrl,
+      sha256: ptr.sha256,
+      repo: ptr.repo,
+      commit: ptr.commit,
     });
   }
 }

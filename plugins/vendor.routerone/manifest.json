@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "id": "vendor.routerone",
+  "version": "1.0.0",
+  "bridgeApiVersion": "1.0",
+  "name": { "zh": "RouterOne 团队版", "en": "RouterOne Team Edition" },
+  "description": {
+    "zh": "为 Nomi 接入 RouterOne 订阅账单、工作区 API Key 治理、团队协作会话与统一网关自动供应。",
+    "en": "Brings RouterOne billing, workspace key governance, team sessions, and managed gateway sync to Nomi."
+  },
+  "author": "RouterOne",
+  "license": "MIT",
+  "permissions": [
+    "bridge:kv",
+    "bridge:auth.oauth",
+    "bridge:net.fetch",
+    "bridge:providers.connect",
+    "bridge:conversations.read",
+    "bridge:chat.attach",
+    "bridge:ui.dialog",
+    "bridge:ui.openExternal",
+    "network:hosts:routerone.ai",
+    "network:hosts:gateway.routerone.ai"
+  ],
+  "contributes": {
+    "providers": ["providers/routerone-suite.json"],
+    "commands": [
+      {
+        "id": "team-share",
+        "title": { "zh": "分享到团队会话", "en": "Share to Team Session" },
+        "description": {
+          "zh": "将当前本地对话同步到 RouterOne 团队协作时间线",
+          "en": "Sync the current local conversation to a RouterOne team timeline"
+        },
+        "category": "team",
+        "entry": "commands/team-share.md"
+      }
+    ],
+    "uiSlots": [
+      {
+        "slot": "titlebar.pill",
+        "id": "workspace-pill",
+        "title": { "zh": "RouterOne 工作区", "en": "RouterOne Workspace" },
+        "icon": "icons/routerone.svg",
+        "popoverEntry": "ui/index.html",
+        "defaultSize": { "width": 340, "height": 420 },
+        "order": 10
+      },
+      {
+        "slot": "sidebar.section",
+        "id": "team-sessions-nav",
+        "title": { "zh": "团队会话", "en": "Team Sessions" },
+        "icon": "icons/team.svg",
+        "entry": "ui/index.html",
+        "defaultSize": { "height": 220 },
+        "order": 20
+      },
+      {
+        "slot": "workspace.panel",
+        "id": "team-timeline",
+        "title": { "zh": "团队时间线", "en": "Team Timeline" },
+        "icon": "icons/team.svg",
+        "entry": "ui/index.html",
+        "defaultSize": { "width": 460 }
+      },
+      {
+        "slot": "workbench.page",
+        "id": "billing-hub",
+        "title": { "zh": "订阅与账单", "en": "Billing & Plan" },
+        "icon": "icons/billing.svg",
+        "entry": "ui/index.html",
+        "pinned": true,
+        "order": 10
+      },
+      {
+        "slot": "workbench.page",
+        "id": "team-hub",
+        "title": { "zh": "团队空间", "en": "Team Space" },
+        "icon": "icons/team.svg",
+        "entry": "ui/index.html",
+        "pinned": true,
+        "order": 20
+      },
+      {
+        "slot": "settings.section",
+        "id": "routerone-account",
+        "title": { "zh": "RouterOne 账号", "en": "RouterOne Account" },
+        "icon": "icons/routerone.svg",
+        "entry": "ui/index.html",
+        "category": "provider-suites",
+        "order": 10
+      },
+      {
+        "slot": "onboarding.welcome",
+        "id": "welcome-signin",
+        "title": { "zh": "连接 RouterOne 团队版", "en": "Connect RouterOne Team" },
+        "modalEntry": "ui/index.html",
+        "defaultSize": { "width": 480, "height": 300 }
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "com.example.custom-panel",
+  "version": "1.0.0",
+  "bridgeApiVersion": "1.0",
+  "name": {
+    "zh": "自定义面板起步模板",
+    "en": "Custom Panel Starter"
+  },
+  "description": {
+    "zh": "演示侧栏分区、右侧分屏面板与设置分区的单入口多表面模板",
+    "en": "Minimal single-entry starter for sidebar section, workspace panel, and settings section"
+  },
+  "author": "Community",
+  "license": "MIT",
+  "permissions": ["bridge:kv"],
+  "contributes": {
+    "uiSlots": [
+      {
+        "slot": "sidebar.section",
+        "id": "quick-nav",
+        "title": { "zh": "扩展导航", "en": "Extension Nav" },
+        "icon": "icon.svg",
+        "entry": "ui/index.html",
+        "defaultSize": { "height": 140 },
+        "order": 30
+      },
+      {
+        "slot": "workspace.panel",
+        "id": "detail-panel",
+        "title": { "zh": "扩展面板", "en": "Extension Panel" },
+        "icon": "icon.svg",
+        "entry": "ui/index.html",
+        "defaultSize": { "width": 420 }
+      },
+      {
+        "slot": "settings.section",
+        "id": "panel-settings",
+        "title": { "zh": "自定义面板设置", "en": "Custom Panel Settings" },
+        "icon": "icon.svg",
+        "entry": "ui/index.html",
+        "category": "extensions",
+        "order": 50
+      }
+    ]
+  }
+}

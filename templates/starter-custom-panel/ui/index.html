@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Custom Panel Starter</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 12px;
+        font-family: var(--cd-font-sans, system-ui, sans-serif);
+        font-size: 13px;
+        color: var(--cd-color-text, #e6e7eb);
+        background: transparent;
+      }
+      .card {
+        border: 1px solid var(--cd-color-border, rgba(255, 255, 255, 0.12));
+        border-radius: var(--cd-radius-md, 10px);
+        padding: 12px;
+        background: var(--cd-color-surface, rgba(255, 255, 255, 0.04));
+      }
+      button {
+        margin-top: 8px;
+        height: 28px;
+        padding: 0 10px;
+        border-radius: 6px;
+        border: 1px solid var(--cd-color-border, rgba(255, 255, 255, 0.18));
+        background: var(--cd-color-surface-raised, rgba(255, 255, 255, 0.08));
+        color: inherit;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div id="title">Custom Panel</div>
+      <div id="meta" style="margin-top: 4px; opacity: 0.72; font-size: 12px">Waiting for host...</div>
+      <button id="openBtn" type="button" hidden>Open Detail Panel</button>
+    </div>
+    <script type="module">
+      window.addEventListener('message', (ev) => {
+        if (!ev.data || ev.data.type !== 'nomi:bridge-handshake') return;
+        const port = ev.ports && ev.ports[0];
+        if (!port) return;
+        const { nonce, init } = ev.data;
+        const vars = init.themeVars || {};
+        for (const [k, v] of Object.entries(vars)) {
+          if (k.startsWith('--cd-') || k.startsWith('--wb-')) {
+            document.documentElement.style.setProperty(k, v);
+          }
+        }
+        document.getElementById('title').textContent = `${init.slot} · ${init.id}`;
+        document.getElementById('meta').textContent = `Plugin: ${init.pluginId}`;
+        const btn = document.getElementById('openBtn');
+        if (init.slot === 'sidebar.section') {
+          btn.hidden = false;
+          btn.addEventListener('click', () => {
+            port.postMessage({
+              jsonrpc: '2.0',
+              id: 'open-1',
+              nonce,
+              method: 'ui.openSurface',
+              params: { id: 'detail-panel', mode: 'side-tab' },
+            });
+          });
+        }
+        port.postMessage({
+          jsonrpc: '2.0',
+          id: 'ready-1',
+          nonce,
+          method: 'host.ready',
+          params: { apiVersion: '1.0' },
+        });
+      });
+    </script>
+  </body>
+</html>
