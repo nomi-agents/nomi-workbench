@@ -229,6 +229,10 @@ export const App: React.FC<{ bridge: VaultBridge }> = ({ bridge }) => {
 
   const handleDeleteDoc = async (doc: VaultDocEntry) => {
     if (!bridge.canWrite) return;
+    if (!bridge.hostConfirmsDelete) {
+      const ok = await bridge.confirm(tr(locale, 'confirmDeleteDoc', doc.title), true);
+      if (!ok) return;
+    }
     const deleted = await bridge.deleteDoc(doc.id);
     if (!deleted) return;
     if (selectedDocId === doc.id) {
@@ -240,6 +244,10 @@ export const App: React.FC<{ bridge: VaultBridge }> = ({ bridge }) => {
 
   const handleDeleteImage = async (img: VaultImageItem) => {
     if (!bridge.canWrite) return;
+    if (!bridge.hostConfirmsDelete) {
+      const ok = await bridge.confirm(tr(locale, 'confirmDeleteImage', img.file), true);
+      if (!ok) return;
+    }
     const deleted = await bridge.deleteImage(img.file);
     if (!deleted) return;
     imgCacheRef.current.delete(img.file);

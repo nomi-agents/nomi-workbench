@@ -59,6 +59,7 @@ export interface HostContext {
 export interface VaultBridge {
   readonly isDemo: boolean;
   readonly canWrite: boolean;
+  readonly hostConfirmsDelete: boolean;
   readonly locale: string;
   readonly initialContext: HostContext;
   listDocs: (filter?: { projectId?: string; studioType?: string }) => Promise<VaultDocEntry[]>;
@@ -90,10 +91,15 @@ function readContext(raw?: Record<string, unknown>): HostContext {
   };
 }
 
-function createHostBridge(client: NomiPluginClient, canWrite: boolean): VaultBridge {
+function createHostBridge(
+  client: NomiPluginClient,
+  canWrite: boolean,
+  hostConfirmsDelete: boolean,
+): VaultBridge {
   return {
     isDemo: false,
     canWrite,
+    hostConfirmsDelete,
     locale: client.init.locale || 'zh-CN',
     initialContext: readContext(client.init.context),
     listDocs: async (filter) =>
@@ -161,6 +167,7 @@ function createDemoBridge(): VaultBridge {
   return {
     isDemo: true,
     canWrite: true,
+    hostConfirmsDelete: true,
     locale: 'zh-CN',
     initialContext: {},
     listDocs: async () => [],
@@ -198,7 +205,20 @@ export async function connectVaultBridge(): Promise<VaultBridge> {
     } catch {
       canWrite = false;
     }
-    return createHostBridge(client, canWrite);
+    let hostConfirmsDelete = false;
+    try {
+      await client.call('ui.openSurface', {});
+    } catch (err) {
+      const code =
+        err && typeof err === 'object' && 'code' in err
+          ? String((err as { code?: unknown }).code ?? '')
+          : '';
+      // Nomi >= 2.6.14 registers local handler ui.openSurface (throws BAD_INPUT on empty id)
+      // and enforces host-side confirmToken dialogs on artifacts.deleteDoc / deleteImage.
+      // Nomi <= 2.6.13 has no ui.openSurface (throws METHOD_NOT_FOUND) and deletes immediately.
+      hostConfirmsDelete = code === 'BAD_INPUT';
+    }
+    return createHostBridge(client, canWrite, hostConfirmsDelete);
   } catch {
     return createDemoBridge();
   }

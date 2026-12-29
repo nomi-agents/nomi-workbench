@@ -48,7 +48,7 @@ export interface PluginUIClient {
     mode?: PluginSurfaceMode;
     context?: Record<string, unknown>;
     size?: { width?: number; height?: number };
-  }) => Promise<{ opened: boolean; mode?: string }>;
+  }) => Promise<{ opened: boolean; mode?: string; mountId?: string }>;
   closeSurface: (params?: { mountId?: string }) => Promise<{ closed: boolean }>;
   setChromeState: (params: {
     id: string;
@@ -521,7 +521,7 @@ export function connectNomiHost(options: ConnectNomiHostOptions = {}): Promise<N
           },
           getTheme: () => call<Record<string, string>>('ui.getTheme'),
           openSurface: (params) =>
-            call<{ opened: boolean; mode?: string }>('ui.openSurface', {
+            call<{ opened: boolean; mode?: string; mountId?: string }>('ui.openSurface', {
               id: params.id,
               ...(params.mode ? { mode: params.mode } : {}),
               ...(params.context ? { context: params.context } : {}),

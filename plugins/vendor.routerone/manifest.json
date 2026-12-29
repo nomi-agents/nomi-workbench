@@ -9,6 +9,7 @@
     "en": "Brings RouterOne billing, workspace key governance, team sessions, and managed gateway sync to Nomi."
   },
   "author": "RouterOne",
+  "minNomiVersion": "2.6.14",
   "license": "MIT",
   "permissions": [
     "bridge:kv",
