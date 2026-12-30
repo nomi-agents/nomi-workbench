@@ -1,0 +1,7 @@
+{
+  "vendorId": "vendor.routerone",
+  "presetId": "routerone",
+  "displayName": "RouterOne",
+  "homepage": "https://routerone.ai",
+  "verifiedHosts": ["routerone.ai", "gateway.routerone.ai"]
+}

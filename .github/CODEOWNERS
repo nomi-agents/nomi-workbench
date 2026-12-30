@@ -1,0 +1,5 @@
+# Protect CI workflows, validation scripts, shared SDK/UI, and vendor host ownership registries.
+/.github/ @nomi-agents/maintainers
+/scripts/ @nomi-agents/maintainers
+/shared/ @nomi-agents/maintainers
+/vendors/ @nomi-agents/maintainers

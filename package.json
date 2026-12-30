@@ -11,8 +11,11 @@
     "plugins/*"
   ],
   "scripts": {
+    "init": "node scripts/init.mjs",
     "build:plugins": "node scripts/build-plugins.mjs",
+    "build:routerone-dev": "node scripts/build-routerone-dev.mjs",
     "validate": "node scripts/validate.mjs",
+    "test": "node --test scripts/__tests__/*.test.mjs",
     "pack": "node scripts/pack.mjs",
     "build:catalog": "node scripts/build-catalog.mjs"
   },

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "example.provider-suite",
+  "version": "1.0.0",
+  "bridgeApiVersion": "1.0",
+  "name": {
+    "zh": "供应商套件起步模板",
+    "en": "Provider Suite Starter"
+  },
+  "description": {
+    "zh": "用于快速入驻 L2/L3 模型供应商（顶栏胶囊、订阅账单、Key 治理、设置分区）的通用模板",
+    "en": "Starter template for L2/L3 model provider suites with pill popover, billing hub, key governance, and settings"
+  },
+  "author": "Example Provider",
+  "license": "MIT",
+  "permissions": [
+    "bridge:kv",
+    "bridge:auth.oauth",
+    "bridge:net.fetch",
+    "bridge:providers.connect",
+    "bridge:ui.dialog",
+    "bridge:ui.openExternal",
+    "network:hosts:api.example-provider.test"
+  ],
+  "contributes": {
+    "providers": ["providers/example-suite.json"],
+    "uiSlots": [
+      {
+        "slot": "titlebar.pill",
+        "id": "workspace-pill",
+        "title": { "zh": "示例工作区", "en": "Example Workspace" },
+        "icon": "icon.svg",
+        "popoverEntry": "ui/index.html",
+        "defaultSize": { "width": 320, "height": 360 },
+        "order": 40
+      },
+      {
+        "slot": "workbench.page",
+        "id": "billing-hub",
+        "title": { "zh": "订阅与账单", "en": "Billing & Plan" },
+        "icon": "icon.svg",
+        "entry": "ui/index.html",
+        "order": 40
+      },
+      {
+        "slot": "settings.section",
+        "id": "provider-account",
+        "title": { "zh": "示例供应商账号", "en": "Example Provider Account" },
+        "icon": "icon.svg",
+        "entry": "ui/index.html",
+        "category": "provider-suites",
+        "order": 40
+      }
+    ]
+  }
+}

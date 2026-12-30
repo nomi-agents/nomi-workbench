@@ -58,16 +58,18 @@ export interface HostContext {
 
 export interface VaultBridge {
   readonly isDemo: boolean;
+  readonly canWrite: boolean;
+  readonly hostConfirmsDelete: boolean;
   readonly locale: string;
   readonly initialContext: HostContext;
   listDocs: (filter?: { projectId?: string; studioType?: string }) => Promise<VaultDocEntry[]>;
   getDoc: (docId: string, opts?: { version?: number; includePayloads?: boolean }) => Promise<VaultDocView>;
   listRevisions: (docId: string) => Promise<VaultRevision[]>;
-  deleteDoc: (docId: string) => Promise<void>;
+  deleteDoc: (docId: string) => Promise<boolean>;
   acceptRevision: (docId: string) => Promise<void>;
   listImages: () => Promise<VaultImageItem[]>;
   readImageDataUrl: (file: string) => Promise<string | null>;
-  deleteImage: (file: string) => Promise<void>;
+  deleteImage: (file: string) => Promise<boolean>;
   updateImageCategory: (file: string, category: string) => Promise<void>;
   openTab: (input: { docId: string; studioType: string; title?: string }) => Promise<void>;
   openMarketplace: (kind?: string) => Promise<void>;
@@ -89,9 +91,15 @@ function readContext(raw?: Record<string, unknown>): HostContext {
   };
 }
 
-function createHostBridge(client: NomiPluginClient): VaultBridge {
+function createHostBridge(
+  client: NomiPluginClient,
+  canWrite: boolean,
+  hostConfirmsDelete: boolean,
+): VaultBridge {
   return {
     isDemo: false,
+    canWrite,
+    hostConfirmsDelete,
     locale: client.init.locale || 'zh-CN',
     initialContext: readContext(client.init.context),
     listDocs: async (filter) =>
@@ -105,7 +113,11 @@ function createHostBridge(client: NomiPluginClient): VaultBridge {
     listRevisions: async (docId) =>
       (await client.call<VaultRevision[]>('artifacts.listRevisions', { docId })) ?? [],
     deleteDoc: async (docId) => {
-      await client.call('artifacts.deleteDoc', { docId });
+      const res = await client.call<{ deleted?: boolean; cancelled?: boolean }>(
+        'artifacts.deleteDoc',
+        { docId },
+      );
+      return Boolean(res?.deleted && !res?.cancelled);
     },
     acceptRevision: async (docId) => {
       await client.call('artifacts.acceptRevision', { docId });
@@ -117,7 +129,11 @@ function createHostBridge(client: NomiPluginClient): VaultBridge {
       return typeof res?.dataUrl === 'string' ? res.dataUrl : null;
     },
     deleteImage: async (file) => {
-      await client.call('artifacts.deleteImage', { file });
+      const res = await client.call<{ deleted?: boolean; cancelled?: boolean }>(
+        'artifacts.deleteImage',
+        { file },
+      );
+      return Boolean(res?.deleted && !res?.cancelled);
     },
     updateImageCategory: async (file, category) => {
       await client.call('artifacts.updateImageCategory', { file, category });
@@ -150,6 +166,8 @@ function createHostBridge(client: NomiPluginClient): VaultBridge {
 function createDemoBridge(): VaultBridge {
   return {
     isDemo: true,
+    canWrite: true,
+    hostConfirmsDelete: true,
     locale: 'zh-CN',
     initialContext: {},
     listDocs: async () => [],
@@ -158,11 +176,11 @@ function createDemoBridge(): VaultBridge {
       payloads: { body: '# Demo' },
     }),
     listRevisions: async () => [],
-    deleteDoc: async () => undefined,
+    deleteDoc: async () => true,
     acceptRevision: async () => undefined,
     listImages: async () => [],
     readImageDataUrl: async () => null,
-    deleteImage: async () => undefined,
+    deleteImage: async () => true,
     updateImageCategory: async () => undefined,
     openTab: async () => undefined,
     openMarketplace: async () => undefined,
@@ -180,7 +198,27 @@ function createDemoBridge(): VaultBridge {
 export async function connectVaultBridge(): Promise<VaultBridge> {
   try {
     const client = await defineStudioPlugin({}, { handshakeTimeoutMs: 1500 });
-    return createHostBridge(client);
+    let canWrite = false;
+    try {
+      const info = await client.getPluginInfo();
+      canWrite = Boolean(info.permissions?.includes('bridge:artifacts.write'));
+    } catch {
+      canWrite = false;
+    }
+    let hostConfirmsDelete = false;
+    try {
+      await client.call('ui.openSurface', {});
+    } catch (err) {
+      const code =
+        err && typeof err === 'object' && 'code' in err
+          ? String((err as { code?: unknown }).code ?? '')
+          : '';
+      // Nomi >= 2.6.14 registers local handler ui.openSurface (throws BAD_INPUT on empty id)
+      // and enforces host-side confirmToken dialogs on artifacts.deleteDoc / deleteImage.
+      // Nomi <= 2.6.13 has no ui.openSurface (throws METHOD_NOT_FOUND) and deletes immediately.
+      hostConfirmsDelete = code === 'BAD_INPUT';
+    }
+    return createHostBridge(client, canWrite, hostConfirmsDelete);
   } catch {
     return createDemoBridge();
   }
