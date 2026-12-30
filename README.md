@@ -1,5 +1,9 @@
 # Nomi Workbench Extensions / 官方工作台扩展仓库
 
+Official workbench extensions for Nomi·诺米 — Spatial Canvas, Artifact Library, and starter templates as `.nomiplugin` packages. Install from **Settings → Plugin Marketplace**.
+
+Nomi 官方工作台扩展：空间画板、产物库与模板，以 `.nomiplugin` 发布；在 **设置 → 插件市场** 安装。
+
 Nomi 的官方与社区工作台扩展插件（`.nomiplugin`）统一仓库，覆盖：
 
 - **空间画板**（`nomi.studio.canvas`）：无限点阵白板、图形绘制、连线、HTML 画框预览、Pin 批注与导出。
@@ -34,6 +38,16 @@ npm run pack -- plugins/nomi.studio.canvas/dist
 `main` 分支通过 `.github/workflows/publish-catalog.yml` 自动校验、打包并发布至 GitHub Release `catalog`：
 
 `https://github.com/nomi-agents/nomi-workbench/releases/download/catalog/catalog.json`
+
+## Nomi Ecosystem · 生态仓库
+
+| Repository | Description |
+| --- | --- |
+| [`nomi-agents/nomi`](https://github.com/nomi-agents/nomi) | Main desktop & mobile app, unified local gateway, Agent Board & Swarm |
+| [`nomi-agents/nomi-characters`](https://github.com/nomi-agents/nomi-characters) | Desktop character plugins & templates |
+| [`nomi-agents/nomi-themes`](https://github.com/nomi-agents/nomi-themes) | Workbench themes, visual suites & starter templates |
+| [`nomi-agents/nomi-plugins`](https://github.com/nomi-agents/nomi-plugins) | Declarative model-provider plugins & starter template |
+| [`nomi-agents/nomi-workbench`](https://github.com/nomi-agents/nomi-workbench) | Workbench extensions (Spatial Canvas, Artifact Library, …) (this repo) |
 
 ## License
 
