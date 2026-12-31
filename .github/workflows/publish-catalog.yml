@@ -39,3 +39,48 @@ jobs:
           fi
           ASSETS="$(node -e "const fs=require('fs'),path=require('path');const c=JSON.parse(fs.readFileSync('dist/catalog.json','utf8'));const entries=Array.isArray(c)?c:(c.entries||c.plugins||[]);const names=new Set(['catalog.json']);for(const e of entries){const dl=e.downloadUrl||e.file||e.id+'.nomiplugin';if(dl)names.add(path.basename(new URL(dl,'https://x.local/').pathname));if(e.previewUrl)names.add(path.basename(new URL(e.previewUrl,'https://x.local/').pathname));}const files=[...names].map(n=>path.join('dist',n)).filter(f=>fs.existsSync(f));console.log(files.join(' '));")"
           gh release upload catalog $ASSETS --clobber
+      - name: Sync verified catalog assets to Cloudflare R2
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET || 'nomi-downloads' }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
+            echo "::warning::R2 credentials not configured; skipping R2 catalog sync"
+            exit 0
+          fi
+          ENDPOINT="https://${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          content_type_for() {
+            case "$1" in
+              *.json) echo "application/json" ;;
+              *.webp) echo "image/webp" ;;
+              *.png) echo "image/png" ;;
+              *.jpg|*.jpeg) echo "image/jpeg" ;;
+              *.svg) echo "image/svg+xml" ;;
+              *.zip|*.nomiplugin) echo "application/zip" ;;
+              *) echo "application/octet-stream" ;;
+            esac
+          }
+          ASSETS="$(node -e "const fs=require('fs'),path=require('path');const c=JSON.parse(fs.readFileSync('dist/catalog.json','utf8'));const entries=Array.isArray(c)?c:(c.entries||c.plugins||[]);const names=new Set(['catalog.json']);for(const e of entries){const dl=e.downloadUrl||e.file||e.id+'.nomiplugin';if(dl)names.add(path.basename(new URL(dl,'https://x.local/').pathname));if(e.previewUrl)names.add(path.basename(new URL(e.previewUrl,'https://x.local/').pathname));}const files=[...names].map(n=>path.join('dist',n)).filter(f=>fs.existsSync(f));console.log(files.join(' '));")"
+          # 先传经过校验的插件包与预览图，最后覆盖 catalog.json 以保证原子性。
+          for f in $ASSETS; do
+            [ -f "$f" ] || continue
+            name="$(basename "$f")"
+            [ "$name" = "catalog.json" ] && continue
+            ct="$(content_type_for "$name")"
+            aws s3 cp "$f" "s3://${R2_BUCKET}/github/${GITHUB_REPOSITORY}/releases/download/catalog/${name}" \
+              --endpoint-url "$ENDPOINT" --content-type "$ct" \
+              --cache-control "public, max-age=300, s-maxage=300" \
+              --metadata "origin=ci-catalog" --only-show-errors
+          done
+          if [ -f "dist/catalog.json" ]; then
+            aws s3 cp "dist/catalog.json" "s3://${R2_BUCKET}/github/${GITHUB_REPOSITORY}/releases/download/catalog/catalog.json" \
+              --endpoint-url "$ENDPOINT" --content-type "application/json" \
+              --cache-control "public, max-age=60, s-maxage=60" \
+              --metadata "origin=ci-catalog" --only-show-errors
+          fi
